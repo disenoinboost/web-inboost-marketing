@@ -327,6 +327,27 @@ const lineas = (sel, root = document) => [...root.querySelectorAll(sel)].filter(
   if (run('imagenes')) { const bad = []; for (const r of routes) { const html = fs.readFileSync(path.join(DIR, PAGES[r] + '.html'), 'utf8');
       (html.match(/https?:\/\/[a-z0-9.-]+\/[^"'<>\s]+?\.(?:jpe?g|png|webp|gif|svg|mp4|avif)(?=[?'"#\s)]|$)/gi) || []).filter(u => !/hortelamagenta\.pt\/wp-content\/uploads\/hm-media|schema\.org/.test(u)).forEach(u => bad.push(r + ' ' + u)); }
     rep('html', '*', 'Imágenes y vídeos alojados en el propio sitio', !bad.length, bad.slice(0, 5).join(', ')); }
+  // 22) Movimento suave (Laura, 2026-12-14): troca de imagem de Anúncios por fundido cruzado (sem cortina) e suavizador ativo
+  if (run('suave') && has('/projetos/camolas')) {
+    const { ctx, p } = await open(b, 'pc', '/projetos/camolas'); await walk(p);
+    await p.evaluate(() => { const t = document.querySelectorAll('#anuncios [data-swap-txt]')[1]; const r = t.getBoundingClientRect(); scrollTo(0, r.top + scrollY + r.height / 2 - innerHeight / 2); }); await p.waitForTimeout(500);
+    const m = await p.evaluate(() => { const ims = [...document.querySelectorAll('#anuncios [data-swap-img]')]; const nw = ims.find(x => x.style.zIndex === '3'); const cs = nw && getComputedStyle(nw); return { soft: !!window.__hmSoft, clip: cs && cs.clipPath, op: cs && +(+cs.opacity).toFixed(2), tr: cs && cs.transitionDuration }; });
+    rep('pc', '/projetos/camolas', 'Anúncios: la imagen nueva entra con fundido (sin cortina) y el suavizado está activo', m.soft && m.clip === 'none' && m.op > 0 && m.op < 1 && parseFloat(m.tr) >= 1, JSON.stringify(m));
+    await ctx.close();
+    /* no telemóvel, as imagens de Anúncios aparecem todas mesmo a descer depressa (antes duas ficavam escondidas) */
+    const { ctx: c2, p: p2 } = await open(b, 'movil', '/projetos/camolas');
+    const H = await p2.evaluate(() => document.documentElement.scrollHeight); for (let y = 0; y < H; y += 900) { await p2.evaluate(y => scrollTo(0, y), y); await p2.waitForTimeout(60); } await p2.waitForTimeout(2500);
+    const h = await p2.evaluate(() => [...document.querySelectorAll('#anuncios [data-m="swap-inline"]')].map(e => e.classList.contains('hm-lit')));
+    rep('movil', '/projetos/camolas', 'Anúncios (móvil): todas las imágenes aparecen aunque se baje rápido', h.length > 0 && h.every(Boolean), h.join(','));
+    await c2.close();
+  }
+  // 23) Opiniões com imagem no telemóvel (cliente, 2026-12-14): faixa por cima da citação em Home, Serviços e Sobre
+  if (run('opinioes')) for (const r of ['/', '/servicos', '/sobre']) if (has(r)) {
+    const { ctx, p } = await open(b, 'movil', r); await walk(p);
+    const o = await p.evaluate(() => { const s = document.getElementById('opinioes'); const box = s.querySelector('[data-op-box]') || ([...s.querySelectorAll('[data-op-art]')].find(a => a.getAttribute('aria-hidden') === 'false') || {}).firstElementChild; if (!box) return null; const q = s.querySelector('[data-op-panel][aria-hidden="false"] blockquote, [data-op-art][aria-hidden="false"] blockquote, [data-op-panel] blockquote'); const rb = box.getBoundingClientRect(), rq = q.getBoundingClientRect(); return { w: Math.round(rb.width), h: Math.round(rb.height), arriba: rb.bottom <= rq.top + 1, vis: getComputedStyle(box).display !== 'none' }; });
+    rep('movil', r, 'Opiniones: imagen visible encima de la cita', o && o.vis && o.w > 300 && o.h > 150 && o.arriba, JSON.stringify(o));
+    await ctx.close();
+  }
   fs.writeFileSync((process.env.OUT_DIR || DIR) + '/bateria-ultima.json', JSON.stringify(results, null, 1));
   console.log('\n' + (fails ? 'FALLAN ' + fails + ' de ' + results.length : 'TODO BIEN: ' + results.length + ' comprobaciones'));
   await b.close();

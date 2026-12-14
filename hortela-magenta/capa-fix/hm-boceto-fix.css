@@ -261,8 +261,7 @@ html body [data-mobile] > div:first-child > span > span { width: clamp(170px, 16
 @media (max-width: 767px) {
   /* opiniões (Home, Serviços, Sobre): o desenho de Sobre em todas, sem imagem, citação junto de quem a diz, as longas recortadas */
   html body #opinioes { min-height: 0 !important; }
-  html body #opinioes [data-op-box] { display: none !important; }
-  html body #opinioes [data-op-art] > div:first-child { display: none !important; }
+  /* (2026-12-14) a imagem volta a pedido do cliente: ver «Opiniões com imagem no telemóvel» no fim do ficheiro */
   html body #opinioes [data-op-panel] { gap: 20px !important; justify-content: flex-start !important; }
   html body #opinioes [data-op-panel] blockquote, html body #opinioes [data-op-art] > p[data-fw] { font-size: 26px !important; line-height: 1.15 !important; display: -webkit-box !important; -webkit-box-orient: vertical; overflow: hidden !important; }
   html body #opinioes [data-op-panel] blockquote { -webkit-line-clamp: 5; }
@@ -538,7 +537,7 @@ html body [data-lpf="p"] > [data-lp-st] > [data-lp-track] { padding-top: 0 !impo
 
 /* Imagens: fundido ao carregar (o JS marca data-hm-in só nas imagens visíveis) */
 @keyframes hmImgIn { from { opacity: 0; } to { opacity: 1; } }
-html.hm-fade img[data-hm-in] { animation: hmImgIn .6s ease backwards; }
+html.hm-fade img[data-hm-in] { animation: hmImgIn 1s cubic-bezier(.4,0,.2,1) backwards; } /* 2026-12-14: 0,6 s → 1 s, curva suave */
 
 /* Linhas que se abrem: o aviso muda com o tipo de ecrã (rato: «Passe o cursor…»; táctil: «Toque…») */
 [data-hm-hint-touch] { display: none; }
@@ -681,4 +680,57 @@ html body:has(.cmplz-cookiebanner.cmplz-show) .hm-cta { opacity: 0 !important; v
   html body #f-panel ol button > span:first-child, html body #f-panel ol button > sup,
   html body #f-panel ol [aria-disabled] > span:first-child, html body #f-panel ol [aria-disabled] > sup { font-size: 13px !important; }
   html body #f-panel ol button > span:nth-child(2), html body #f-panel ol [aria-disabled] > span:nth-child(2) { font-size: 16px !important; }
+}
+
+
+/* ==========================================================================
+   2026-12-14 · Movimento suave em toda a web («todas as transições mais suaves, com mimo»)
+   O desenho usa muito a curva cubic-bezier(.76,0,.24,1): arranca devagar e acelera de golpe a meio, e isso
+   lê-se como um corte. Aqui: curva suave em todas as transições que a usam, trocas de imagem por fundido
+   cruzado (sem cortina) e texto das opiniões sem o instante vazio entre uma e outra.
+   As animações de entrada (subidas, cortinas, zoom) suavizam-se no JS (hm-boceto-fix.js, «Movimento suave»).
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  /* 1. a curva brusca do desenho → curva suave (mesma duração) */
+  html body [style*="cubic-bezier(.76,0,.24,1)"], html body [style*="cubic-bezier(0.76, 0, 0.24, 1)"] { transition-timing-function: cubic-bezier(.45,.05,.25,1) !important; }
+
+  /* 2. imagem fixa que muda ao descer (Camolas · Anúncios e redes sociais no computador): fundido cruzado.
+     O JS do desenho marca a atual com z-index 3, a anterior com 2 e as outras com 1, e abria cada nova com uma cortina
+     de um lado ao acaso em 0,95 s com zoom de 12 %. Agora a nova aparece por cima em 1,4 s com um zoom de 3,5 %. */
+  html body [data-swap-img] { clip-path: none !important; -webkit-clip-path: none !important; opacity: 0; transition: opacity 1.4s cubic-bezier(.4,0,.2,1) !important; }
+  html body [data-swap-img][style*="z-index: 3"], html body [data-swap-img][style*="z-index:3"],
+  html body [data-swap-img][style*="z-index: 2"], html body [data-swap-img][style*="z-index:2"] { opacity: 1; }
+  html body [data-swap-img] > img { transform: scale(1.035) !important; transition: transform 0s linear 1.5s !important; }
+  html body [data-swap-img][style*="z-index: 3"] > img, html body [data-swap-img][style*="z-index:3"] > img,
+  html body [data-swap-img][style*="z-index: 2"] > img, html body [data-swap-img][style*="z-index:2"] > img { transform: scale(1) !important; transition: transform 2.4s cubic-bezier(.22,.61,.36,1) !important; }
+  html body [data-swap-txt] { transition: opacity .9s cubic-bezier(.4,0,.2,1) !important; }
+
+  /* 3. opiniões (Home e Serviços): a imagem troca por fundido cruzado (antes cortina de baixo em 0,8 s com zoom de 16 %).
+     O desenho marca a atual com z-index 2, a anterior com 1 e as outras com 0. */
+  html body [data-op-media] { clip-path: none !important; -webkit-clip-path: none !important; opacity: 0; transition: opacity 1.3s cubic-bezier(.4,0,.2,1) !important; }
+  html body [data-op-media][style*="z-index: 2"], html body [data-op-media][style*="z-index:2"],
+  html body [data-op-media][style*="z-index: 1"], html body [data-op-media][style*="z-index:1"] { opacity: 1; }
+  html body [data-op-media] img { transform: scale(1.035) !important; transition: transform 0s linear 1.4s !important; }
+  html body [data-op-media][style*="z-index: 2"] img, html body [data-op-media][style*="z-index:2"] img,
+  html body [data-op-media][style*="z-index: 1"] img, html body [data-op-media][style*="z-index:1"] img { transform: scale(1) !important; transition: transform 2.4s cubic-bezier(.22,.61,.36,1) !important; }
+
+  /* 4. texto das opiniões: a anterior sai em 0,5 s e a nova entra por cima dela (antes saía em 0,25–0,3 s e a nova só
+     começava depois, com um instante vazio) */
+  html body [data-op-panel][aria-hidden="false"] { transition: opacity .8s cubic-bezier(.4,0,.2,1) .3s, visibility 0s linear 0s !important; }
+  html body [data-op-panel][aria-hidden="true"] { transition: opacity .5s cubic-bezier(.4,0,.2,1), visibility 0s linear .5s !important; }
+  html body [data-op-art][aria-hidden="false"] { transition: opacity .8s cubic-bezier(.4,0,.2,1) .3s, transform 1.2s cubic-bezier(.22,.61,.36,1) .3s, visibility 0s linear 0s !important; }
+  html body [data-op-art][aria-hidden="true"] { transition: opacity .5s cubic-bezier(.4,0,.2,1), transform 1.2s cubic-bezier(.22,.61,.36,1), visibility 0s linear .5s !important; }
+
+  /* 5. Design Web · «O que determina o âmbito»: abre com o mesmo tempo e curva que os outros desplegáveis (0,3 s → 0,45 s) */
+  html body #ambito [style*="grid-template-rows"] { transition: grid-template-rows .45s cubic-bezier(.33,1,.68,1) !important; }
+}
+
+/* Opiniões com imagem no telemóvel (Home, Serviços e Sobre) · 2026-12-14, pedido do cliente («falta uma imagem que ajude a
+   visualizar as opiniões»). Em 2026-11-05 tinha-se tirado no telemóvel; volta como faixa 16:9 por cima da citação, para que a
+   citação continue junto de quem a diz. No computador já existia. Os logótipos ficam inteiros dentro da faixa. */
+@media (max-width: 767px) {
+  html body #opinioes div:has(> [data-op-box]) { flex-direction: column !important; flex-wrap: nowrap !important; gap: 20px !important; }
+  html body #opinioes [data-op-box] { display: block !important; order: -1; width: 100% !important; max-width: none !important; aspect-ratio: 16 / 9 !important; align-self: stretch !important; }
+  html body #opinioes [data-op-art] > div:first-child { display: block !important; max-width: none !important; width: 100%; margin: 0 0 20px !important; }
+  html body #opinioes [data-op-media] span > img, html body #opinioes [data-op-art] > div:first-child span > img { width: auto !important; max-width: 62% !important; max-height: 100% !important; height: auto !important; }
 }

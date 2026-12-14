@@ -485,13 +485,14 @@
     var k; do { k = Math.floor(Math.random() * FROMS.length); } while (k === lateLast); lateLast = k;
     el.classList.add('hm-lit');
     if (!el.animate) return;
-    el.animate([{ clipPath: FROMS[k] }, { clipPath: 'inset(0 0 0 0)' }], { duration: 1300, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'backwards' });
-    var z = el.querySelector('[data-zoom]'); if (z) z.animate([{ transform: 'scale(1.22)' }, { transform: 'scale(1)' }], { duration: 1800, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' });
+    /* 2026-12-14: mais suave (cortina com fundido, curva suave, zoom de 6 % em vez de 22 %) */
+    el.animate([{ clipPath: FROMS[k], opacity: 0 }, { clipPath: 'inset(0 0 0 0)', opacity: 1 }], { duration: 1600, easing: 'cubic-bezier(.45,.05,.25,1)', fill: 'backwards' });
+    var z = el.querySelector('[data-zoom]'); if (z) z.animate([{ transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration: 2200, easing: 'cubic-bezier(.22,.61,.36,1)', fill: 'backwards' });
   }
   function lateAds() {
     if (!MQ.matches || RED || !IO) return;
     var els = D.querySelectorAll('#anuncios [data-m="swap-inline"]'); if (!els.length) return;
-    if (!lateIO) { D.documentElement.classList.add('hm-late-on'); lateIO = new IntersectionObserver(function (es) { es.forEach(function (e) { if (!e.isIntersecting) return; lateIO.unobserve(e.target); lightUp(e.target); }); }, { rootMargin: '0px 0px -45% 0px' }); }
+    if (!lateIO) { D.documentElement.classList.add('hm-late-on'); lateIO = new IntersectionObserver(function (es) { es.forEach(function (e) { /* 2026-12-14: também se, ao descer depressa, já passou a zona sem lá ter estado (ficava escondida) */ if (!e.isIntersecting && !(e.rootBounds && e.boundingClientRect.bottom < e.rootBounds.top + 1)) return; lateIO.unobserve(e.target); lightUp(e.target); }); }, { rootMargin: '0px 0px -45% 0px' }); }
     [].forEach.call(els, function (el) { if (el.__hmLate || el.classList.contains('hm-lit')) return; el.__hmLate = 1; lateIO.observe(el); });
   }
 
@@ -795,4 +796,43 @@
     var r = root();
     if (!downOpen && visible(r) && r.contains(e.target)) { e.stopPropagation(); e.preventDefault(); }
   }, true);
+})();
+
+
+/* Movimento suave (2026-12-14): as animações de entrada do desenho (subidas, cortinas, zoom, títulos palavra a palavra)
+   passam por element.animate(). Aqui suavizam-se todas, sem mexer nos ficheiros do desenho:
+   - a curva brusca cubic-bezier(.76,0,.24,1) (e .7,0,.2,1) passa a cubic-bezier(.45,.05,.25,1);
+   - duram ~30 % mais (as dos títulos ~15 %), com teto de 2,6 s;
+   - o zoom das imagens fica em ~35 % do original (1,22 → 1,08) e as subidas em 60 % (44 px → 26 px);
+   - as cortinas (clip-path) levam também fundido, para o recorte não entrar com um corte seco.
+   O lightbox fica como está (troca de foto rápida). Com «reduzir movimento» não se faz nada (o desenho já não anima). */
+(function () {
+  if (window.__hmSoft) return; window.__hmSoft = 1;
+  var W = window, P = W.Element && Element.prototype, orig = P && P.animate;
+  if (!orig || (W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  var HARD = /cubic-bezier\(\s*0?\.7\d?\s*,\s*0\s*,\s*0?\.2\d?\s*,\s*1\s*\)/, SOFT = 'cubic-bezier(.45,.05,.25,1)';
+  /* fora: lightbox, a transição entre páginas (painel e logótipo em camadas fixas com z-index 21474…, e as secções que entram
+     com ela em vh/vw), porque o tempo está acertado com a mudança de página */
+  function skip(el, a) {
+    if (el.closest && el.closest('[data-hm-lb],#hm-cover')) return true;
+    for (var p = el, i = 0; p && i < 3; i++, p = p.parentElement) if (/z-index:\s*21474/.test((p.getAttribute && p.getAttribute('style')) || '')) return true;
+    return !!(a && typeof a.transform === 'string' && /scale[XY]\(|v[hw]/.test(a.transform));
+  }
+  P.animate = function (kf, opt) {
+    try {
+      if (Array.isArray(kf) && kf.length === 2 && opt && typeof opt === 'object' && !skip(this, kf[0])) {
+        var a = Object.assign({}, kf[0]), b = Object.assign({}, kf[1]), o = Object.assign({}, opt), d = +o.duration || 0, text = false, m;
+        if (typeof o.easing === 'string' && HARD.test(o.easing)) o.easing = SOFT;
+        if (typeof a.transform === 'string') {
+          if ((m = /^scale\(([\d.]+)\)$/.exec(a.transform)) && +m[1] > 1.05) a.transform = 'scale(' + (1 + (m[1] - 1) * .35).toFixed(3) + ')';
+          else if ((m = /^translate3d\(0,\s*(\d+)px,\s*0\)$/.exec(a.transform)) && +m[1] > 24) a.transform = 'translate3d(0,' + Math.round(m[1] * .6) + 'px,0)';
+          else if (/%/.test(a.transform)) text = true;
+        }
+        if (a.clipPath && b.clipPath && /^inset\(0(%|\s|px)/.test(b.clipPath) && a.opacity === undefined && b.opacity === undefined) { a.opacity = 0; b.opacity = 1; }
+        if (d >= 500) o.duration = Math.min(Math.round(d * (text ? 1.15 : 1.3)), 2600);
+        return orig.call(this, [a, b], o);
+      }
+    } catch (e) {}
+    return orig.apply(this, arguments);
+  };
 })();

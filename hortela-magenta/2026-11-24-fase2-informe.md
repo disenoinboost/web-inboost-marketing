@@ -741,3 +741,49 @@ Activas en `hm-rutas.php`. Valen igual en producción y son reaplicables.
   - más testimonios y anuncios reales de Camolas;
   - la foto original de Alinea.
 - **No verificado:** en un iPhone real (Safari, barra de direcciones, «Reducir movimiento»). Todo se ha comprobado con Chromium emulando móvil y tablet.
+
+## 24. Transiciones más suaves y opiniones con imagen (2026-12-14)
+
+**Pedido:**
+1. Hacer todas las transiciones de secciones y fotografías mucho más suaves, «con mimo». Ejemplo: Camolas · «Anúncios e redes sociais», donde el paso entre imágenes es brusco.
+2. Comentario del cliente al revisar la home: falta una imagen que ayude a visualizar las opiniones.
+
+**Por qué se notaban bruscas:**
+- **La curva del diseño:** el diseño usa en casi todo `cubic-bezier(.76,0,.24,1)`, que arranca despacio y acelera de golpe a mitad. Está en unas 700 transiciones de las plantillas y en las animaciones de su JS.
+- **Anúncios (PC):** cada imagen nueva entraba con una cortina desde un lado al azar (incluidos esquinas y centro) en 0,95 s, con un zoom del 12 %.
+- **Opiniones (Home y Serviços):**
+  - La imagen entraba con una cortina de 0,8 s y un zoom del 16 %.
+  - Entre una opinión y otra, el texto saliente se iba en 0,25–0,3 s y el nuevo empezaba después, con un instante vacío.
+- **Entradas de imágenes (`data-reveal`):** cortina seca de 1,3 s con un zoom del 22 %.
+- **Subidas de bloques (`data-rise`):** 44 px.
+
+**Cambios** (todos en la capa, sin tocar los archivos del diseño; con «reducir movimiento» no se aplican):
+- **Curva:** en todas las transiciones que usan la curva brusca pasa a `cubic-bezier(.45,.05,.25,1)`, con la misma duración.
+- **Animaciones de entrada:** se suavizan en el JS (`element.animate`):
+  - duran ~30 % más (los títulos palabra a palabra ~15 %), con un máximo de 2,6 s;
+  - zoom al 35 % del original (1,22 → 1,08);
+  - subidas al 60 % (44 → 26 px);
+  - las cortinas llevan fundido.
+  - Quedan fuera el lightbox y la transición entre páginas, cuyo tiempo va ligado al cambio de URL.
+- **Anúncios (PC):** fundido cruzado de 1,4 s. La anterior se queda debajo hasta que la nueva la cubre, con un zoom de solo 3,5 % que se asienta en 2,4 s. El texto de la lista se atenúa en 0,9 s (antes 0,5 s).
+- **Anúncios (móvil):** cortina con fundido, curva suave y zoom del 6 % (antes 22 %).
+  - Arreglado de paso: al bajar rápido, las dos últimas imágenes se quedaban ocultas para siempre.
+- **Opiniones:**
+  - Imagen con fundido cruzado de 1,3 s.
+  - El texto sale en 0,5 s y el nuevo entra a los 0,3 s en 0,8 s, sin hueco (Home, Serviços y Sobre).
+- **Design Web · Âmbito:** abre en 0,45 s con la curva de los otros desplegables (antes 0,3 s).
+- **Aparición de imágenes al cargar:** 1 s con curva suave (antes 0,6 s).
+
+**Opiniones con imagen:**
+- En PC, las opiniones de Home, Serviços y Sobre ya tenían imagen (foto del proyecto o logo del cliente). En móvil se había quitado el 5-nov (petición de Laura: la cita pegada a la persona y sin imagen).
+- Ahora vuelve en móvil como franja 16:9 encima de la cita, que sigue pegada a quien la dice. Los logos se ven enteros dentro de la franja.
+- Las opiniones sueltas (Branding, Design Web, Camolas, fichas y servicios) ya llevaban imagen en PC y móvil.
+
+**Verificación:**
+- Fundidos muestreados en el tiempo:
+  - Anúncios: la nueva sube de 0 a 1 en ~1,3 s con la anterior entera debajo.
+  - Opiniones: la imagen igual; el texto sin salto.
+- Ninguna animación queda a medias tras recorrer 7 páginas en PC y móvil.
+- Batería con 5 comprobaciones nuevas, que fallan con la capa anterior y pasan con la nueva.
+
+**Herramienta:** `tools/hm_patch.py` sube solo los cambios de la capa (texto viejo → nuevo). Aplica la misma protección de versión que `hm_push.py`.
