@@ -1,19 +1,22 @@
 """Genera el `code` de novamira/execute-php que aplica a la capa del servidor (assets/hm-boceto-fix.css/.js) solo los cambios
 respecto al último commit (git HEAD), como sustituciones «texto viejo → texto nuevo». Mucho más pequeño que hm_push.py.
 
-Uso: python3 -I hortela-magenta/tools/hm_patch.py [carpeta_fix] > patch.php
+Uso: python3 -I hortela-magenta/tools/hm_patch.py [carpeta_fix] [--base=<commit>] > patch.php
+(--base: la versión que hay publicada; por omisión HEAD. Si ya has hecho commit de los cambios, pasa el commit anterior.)
 Protección: el PHP solo escribe si el archivo del servidor es exactamente la versión de HEAD (md5) y si el resultado tiene el
 md5 de la copia local; si no, no toca nada y lo dice (otra sesión cambió la capa: traerla, fusionar y repetir).
 """
 import base64, difflib, gzip, hashlib, json, os, subprocess, sys
 
-d = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'capa-fix')
+args = [a for a in sys.argv[1:] if not a.startswith('--')]
+BASE = next((a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('--base=')), 'HEAD')
+d = args[0] if args else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'capa-fix')
 top = subprocess.check_output(['git', 'rev-parse', '--show-toplevel'], cwd=d, text=True).strip()
 ops, base, new = {}, {}, {}
 for k in ('css', 'js'):
     f = os.path.join(d, 'hm-boceto-fix.' + k)
     cur = open(f, encoding='utf-8').read()
-    old = subprocess.check_output(['git', 'show', 'HEAD:' + os.path.relpath(os.path.abspath(f), top)], cwd=d).decode('utf-8')
+    old = subprocess.check_output(['git', 'show', BASE + ':' + os.path.relpath(os.path.abspath(f), top)], cwd=d).decode('utf-8')
     base[k], new[k] = hashlib.md5(old.encode()).hexdigest(), hashlib.md5(cur.encode()).hexdigest()
     a, b = old.splitlines(keepends=True), cur.splitlines(keepends=True)
     lst = []
