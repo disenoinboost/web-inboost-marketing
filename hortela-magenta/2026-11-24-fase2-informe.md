@@ -787,3 +787,57 @@ Activas en `hm-rutas.php`. Valen igual en producción y son reaplicables.
 - Batería con 5 comprobaciones nuevas, que fallan con la capa anterior y pasan con la nueva.
 
 **Herramienta:** `tools/hm_patch.py` sube solo los cambios de la capa (texto viejo → nuevo). Aplica la misma protección de versión que `hm_push.py`.
+
+## 25. Web unificada y más suave (2026-12-23)
+
+Pedido de Laura: lo que diga en una página se aplica a todas las que tengan esa sección o una parecida, para que la web esté unificada.
+
+1. **Desplegables (Home · Serviços y todos los parecidos):** lista de servicios de la home, Design Web · «O que determina o âmbito», Gráfico + Editorial, Fotografia & Vídeo, las 5 landings y Coaching.
+   - **Antes:** el título medía 58 px en la home y en Âmbito y 66 px en el resto (en móvil, 28 frente a 35 px). En los de servicios y landings el título se centraba en la altura del texto y quedaba con hasta 100 px de aire encima.
+   - **Ahora:** todos como la home.
+     - PC: `clamp(36px,4.48vw,90px)`, peso 100 (58 px a 1440).
+     - Móvil: 28 px, peso 200.
+     - Número de 16 px, mismo texto y el mismo aire.
+     - Medido: filas cerradas de 94 px en PC y 61 en móvil en todas las páginas, y el título no se mueve al abrir.
+   - **Apertura:** la fila se abre en 0,8 s (antes 0,3–0,45 s). Cada palabra entra en 0,7 s, con 0,028 s entre palabras (antes 0,35 s y 0,018 s). El enlace y el trazo rosa llegan después del texto.
+2. **Coaching · «Como funciona»:** pasa a los desplegables de la home (bloque `ambito` del generador, mismo texto).
+3. **Opiniones:**
+   - Al pasar por los nombres, el círculo rosa dice «Ver opinião».
+   - El número de la opinión (01 / 06) pasa de arriba, lejos de la lista, a debajo de los nombres; en móvil va junto a las flechas.
+4. **Serviços · índice del principio:**
+   - Ahora tiene cabecera como la galería de Projetos: «— Índice», «Sete serviços, uma comunicação coerente.» y el aviso «Clique/Toque para ver cada serviço».
+   - Debajo de cada servicio va su frase corta (la del menú de PC) y, al pasar el ratón, un trazo rosa.
+   - En el cursor: «Ver serviço».
+5. **Projetos · filtros:** «Ver projetos» en el cursor, y «Todos» también en «Setor», como en «Disciplina».
+6. **Cortinas de Identidade visual (Camolas y las 12 fichas):** de 1 s a 1,6 s con curva suave. En móvil, la imagen anterior se recoge a 1,65 s.
+7. **Vídeos que crecen** («Filme» de Camolas, «O site»/«Filme» de las fichas, Fotografia & Vídeo):
+   - **Antes:** se abrían desde el centro y solo cuando la sección iba ya por el 25 % de la pantalla. «O site» terminaba con 1,14 pantallas paradas: era el «calado» antes del vídeo.
+   - **Ahora** los mueve la capa (`data-hm-grow`):
+     - la ventana nace pegada al fondo de la pantalla y sube abriéndose en cuanto entra la sección, siguiendo el scroll con suavidad;
+     - en móvil termina en el rectángulo del vídeo entero;
+     - la pausa final de «O site» pasa a 0,3 pantallas.
+   - **Vídeo de esquina (João Bordeira, `data-hm-corner`):** se abre a lo largo de ~0,6 pantallas (antes ~0,35).
+8. **Paso de la cabecera a la 1.ª sección:** el velo en degradado sigue el scroll con una transición de 0,9 s. Al bajar rápido ya no salta.
+9. **Menú de PC:**
+   - Botón × en los desplegables de Serviços y Projetos: en pantallas bajas el panel llegaba al fondo y no había por dónde salir.
+   - Serviços se cierra como con Esc; Projetos, como al apartar el ratón.
+   - Mismo aire de tinta encima y debajo del texto de cada fila: Serviços de 10/16 a 16/16 px, Projetos de 11/17 a 14/14.
+
+**Fuente:**
+- **Generador:**
+  - `extras.servicos` → `acesso_rapido`;
+  - `extras.projetos` (nuevo);
+  - `extras.camolas` (vídeos);
+  - `blocos.proj_filme` (`data-hm-grow`);
+  - `dados_servicos` (Coaching con el bloque `ambito`).
+- **Plantillas:** 11 modelos.
+- **Capa:** CSS y JS.
+
+**Verificación:**
+- Batería completa en local.
+- 16 comprobaciones nuevas de esta ronda, entre ellas:
+  - mismo título y apertura en todas las páginas, en PC y móvil;
+  - número de las opiniones y cursor;
+  - índice, «Todos» y la × del menú;
+  - vídeo que se abre desde abajo.
+- Prueba en seco de las 11 plantillas en el servidor.
