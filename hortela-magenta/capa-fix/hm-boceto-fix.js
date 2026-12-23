@@ -499,6 +499,10 @@
     var els = D.querySelectorAll('#anuncios [data-m="swap-inline"]'); if (!els.length) return;
     if (!lateIO) { D.documentElement.classList.add('hm-late-on'); lateIO = new IntersectionObserver(function (es) { es.forEach(function (e) { /* 2026-12-14: também se, ao descer depressa, já passou a zona sem lá ter estado (ficava escondida) */ if (!e.isIntersecting && !(e.rootBounds && e.boundingClientRect.bottom < e.rootBounds.top + 1)) return; lateIO.unobserve(e.target); lightUp(e.target); }); }, { rootMargin: '0px 0px -45% 0px' }); }
     [].forEach.call(els, function (el) { if (el.__hmLate || el.classList.contains('hm-lit')) return; el.__hmLate = 1; lateIO.observe(el); });
+    /* 2026-12-23: ao descer muito depressa uma imagem pode saltar de baixo do ecrã para cima dele sem nunca o cruzar (o observador
+       não avisa): ao fazer scroll, acende-se qualquer imagem ainda por acender que já tenha passado a zona */
+    if (!lateAds.__sc) { lateAds.__sc = 1; var lt = 0; W.addEventListener('scroll', function () { if (lt) return; lt = setTimeout(function () { lt = 0;
+      [].forEach.call(D.querySelectorAll('#anuncios [data-m="swap-inline"]:not(.hm-lit)'), function (el) { if (el.getBoundingClientRect().top < W.innerHeight * .55) { if (lateIO) lateIO.unobserve(el); lightUp(el); } }); }, 120); }, { passive: true }); }
   }
 
   /* 16. (8.ª ronda, 2026-11-23) Sobre · os dois showreels: separadores «2025» (novo, por omissão) e «2020» (antigo) junto ao botão do som.
