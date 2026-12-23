@@ -851,3 +851,10 @@ Pedido de Laura: lo que diga en una página se aplica a todas las que tengan esa
   - v=1798024949
 - **Plantillas:** las 11, desde el commit e783378, con la guarda `$ANTES`. Copia anterior en `hm-paginas-bak/2026-12-23-antes-ronda25`.
 - **Comprobado en el servidor:** 17 páginas responden 200 con la capa nueva y con el contenido nuevo.
+
+**Ajuste del 23-dic (Laura: «en proyectos la X se queda encima de las imágenes y en alguna no se ve»):**
+- En el desplegable de Projetos la imagen ocupa la columna hasta el margen derecho, así que la × caía sobre su esquina.
+- Ahora la imagen empieza en la primera línea de la lista («01 Camolas», 34 px más abajo).
+- La × de los dos desplegables queda centrada en la línea de «SERVIÇOS →» / «PROJETOS →» y alineada con el borde derecho del contenido.
+- Medido a 1100, 1280, 1440 y 1920 px: la × no se solapa con la imagen y sigue cerrando el desplegable.
+- Capa publicada: css `df32fd58c00b520bebe5692d5bdec40c` (js sin cambios).
