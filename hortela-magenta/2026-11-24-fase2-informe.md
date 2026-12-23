@@ -841,3 +841,13 @@ Pedido de Laura: lo que diga en una página se aplica a todas las que tengan esa
   - índice, «Todos» y la × del menú;
   - vídeo que se abre desde abajo.
 - Prueba en seco de las 11 plantillas en el servidor.
+
+**Arreglo de paso:** la batería completa (346 comprobaciones) falló una vez en Anúncios en móvil al bajar muy rápido: una imagen saltaba de debajo de la pantalla a encima sin cruzarla y se quedaba apagada. Ahora, al hacer scroll, se enciende cualquier imagen que ya haya pasado la zona. Pasa en dos ejecuciones seguidas.
+
+**Publicado el 2026-12-23:**
+- **Capa:** subida con `hm_patch.py --base=9228c4a`; el servidor estaba en la versión base.
+  - css `284167a9f166a33eba4a250769fe7301`
+  - js `0090c330c0de35760fe5db90662cef04`
+  - v=1798024949
+- **Plantillas:** las 11, desde el commit e783378, con la guarda `$ANTES`. Copia anterior en `hm-paginas-bak/2026-12-23-antes-ronda25`.
+- **Comprobado en el servidor:** 17 páginas responden 200 con la capa nueva y con el contenido nuevo.
