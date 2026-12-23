@@ -153,7 +153,7 @@ def proj_lp(M, b, sec_id='aplicacoes', label='04 Aplicações', tone='soft'):
 
 
 def proj_filme(b, sec_id='filme', label='06 Filme', svc=False):
-    return f'''<section data-cursor-bg="light" id="{sec_id}" data-tone="soft" data-grow="center" data-screen-label="{label}" style="position:relative; height:240vh; background:var(--sf); color:var(--ink); transition:background-color 0.2s ease, color 0.2s ease;">
+    return f'''<section data-cursor-bg="light" id="{sec_id}" data-tone="soft" data-hm-grow="bottom" data-screen-label="{label}" style="position:relative; height:240vh; background:var(--sf); color:var(--ink); transition:background-color 0.2s ease, color 0.2s ease;">
   <div style="position:sticky; top:0; height:100vh; overflow:hidden;">
     <div data-grow-fade="" style="position:absolute; left:0; right:0; top:0; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:12px 48px; padding:calc(84px + clamp(16px,4vh,48px)) {PAD} 0;">
       <h2 style="margin:0; {H2_SECTION if svc else H2_PROJECT}">{esc(b["title"])}</h2>

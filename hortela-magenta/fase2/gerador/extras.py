@@ -60,6 +60,7 @@ def servicos(t):
     a = t.index('data-screen-label="07a Avenças mensais"')
     b = t.index('</section>', a) + len('</section>')
     t = t[:b] + sec + t[b:]
+    t = acesso_rapido(t)
     # 6) «Projetos por especialidade»: cada especialidade leva à sua landing (antes as cinco iam para /projetos) · 2026-11-27
     for nome, lp in [('Vinho', '/design-rotulos-vinho/'), ('Indústria', '/design-comunicacao-industria/'),
                      ('Clínicas dentárias', '/branding-clinicas-dentarias/'), ('Administração pública', '/design-administracao-publica/'),
@@ -67,6 +68,40 @@ def servicos(t):
         t, k = re.subn(r'(<a data-fw="[^"]*" href=")/projetos(" [^>]*>' + re.escape(nome) + r'<span)', r'\g<1>' + lp + r'\2', t)
         assert k == 1, ('especialidade', nome, k)
     return t
+
+
+# Serviços · índice do topo (2026-12-23, Laura: «darle un poco de gracia, como en Projetos»): antetítulo, título e aviso como a
+# galeria de Projetos, e por baixo de cada serviço a frase curta do menu do computador. No cursor rosa: «Ver serviço» (capa-fix).
+SVC_CURTO = {'Branding': 'Naming, logotipo, estacionário e manual de normas.', 'Design Web': 'Websites, web applications e e-commerce.',
+             'Gráfico + Editorial': 'Packaging, folhetos, catálogos e ambientes.', 'Campanhas &amp; Redes Sociais': 'Campanhas digitais e comunidade.',
+             'Fotografia &amp; Vídeo': 'Institucional, produto, packshot e motion.', 'Avenças mensais': 'O departamento de comunicação da sua empresa.',
+             'Coaching de Marcas': 'Sessões para clarificar posicionamento, identidade e comunicação.'}
+
+
+def acesso_rapido(t):
+    a = t.index('<nav id="c1" aria-label="Serviços" data-screen-label="02 Acesso rápido"')
+    b = t.index('</nav>', a) + len('</nav>')
+    nav = t[a:b]
+    items = re.findall(r'<a href="(#[a-z0-9-]+)"[^>]*><span[^>]*>(\d\d)</span><span[^>]*>([^<]+)</span></a>', nav)
+    assert len(items) == 7, items
+    lis = ''.join(f'''
+    <li style="position:relative; border-top:1px solid rgba(28,27,35,.16);"><a href="{h}" style="display:flex; gap:12px; align-items:baseline; padding:20px 0 24px; color:#1C1B23; text-decoration:none;" style-hover="color:#D82E87;"><span style="font-size:16px; color:#6E6A63; font-variant-numeric:tabular-nums;">{n}</span><span style="display:flex; flex-direction:column; gap:8px; min-width:0;"><span style="font-size:clamp(20px,1.6vw,26px); font-weight:200; letter-spacing:-0.02em; line-height:1.15;">{nm}</span><span style="font-size:16px; line-height:1.45; color:#6E6A63;">{SVC_CURTO[nm]}</span></span></a></li>''' for h, n, nm in items)
+    new = ('<nav id="c1" aria-label="Serviços" data-screen-label="02 Acesso rápido" style="background:#e8eced; padding:clamp(64px,10vh,112px) clamp(16px,4vw,64px) clamp(40px,6vh,72px);">'
+           '\n  <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:16px 48px; flex-wrap:wrap; margin-bottom:var(--sp-title);">'
+           '<div><p style="margin:0 0 16px; font-size:18px; letter-spacing:.1em; text-transform:uppercase; color:#6E6A63;"><span aria-hidden="true" style="color:#D82E87;">—</span> Índice</p>'
+           '<h2 data-fw="200@1123:100" style="margin:0; font-size:clamp(36px,3.52vw,64px); font-weight:100; letter-spacing:-0.05em; line-height:.95;">Sete serviços, uma comunicação coerente.</h2></div>'
+           '<p style="margin:0; font-size:18px; color:rgba(28,27,35,.6); font-weight:400;"><span data-hm-hint-fine="">Clique para ver cada serviço</span><span data-hm-hint-touch="">Toque para ver cada serviço</span></p></div>'
+           '\n  <ol data-hm-idx="" style="list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%,280px),1fr)); gap:0 clamp(16px,2vw,32px);">' + lis + '\n  </ol>\n</nav>')
+    return t[:a] + new + t[b:]
+
+
+def projetos(t):
+    """Filtros (2026-12-23, Laura): em «Setor» também a opção «Todos», como em «Disciplina» (antes só se tirava o setor
+    tocando outra vez no escolhido)."""
+    o = "const secChips = PJ_SECS.map((c, k) => mk(c, ALL.filter(it => pjOk(it, dSel, c)).length, c === sSel, () => this.setState({ sec: c === sSel ? null : c }), k));"
+    n = ("const secChips = [mk('Todos', ALL.filter(it => pjOk(it, dSel, null)).length, !sSel, () => this.setState({ sec: null }), 0), "
+         "...PJ_SECS.map((c, k) => mk(c, ALL.filter(it => pjOk(it, dSel, c)).length, c === sSel, () => this.setState({ sec: c === sSel ? null : c }), k + 1))];")
+    return _rep(t, o, n)
 
 
 def _blog_sem_exemplos(t):
@@ -120,7 +155,12 @@ def camolas(t):
     cada página tinha uma fatia fixa do percurso. O andamento passa a ser calculado em capa-fix (hm-boceto-fix.js,
     «O site»): todas as capturas à mesma velocidade, com o percurso medido pela altura real de cada uma.
     Para isso os efeitos do desenho deixam de pegar nesta secção (data-scrub/data-sstep -> data-hm-scrub/data-hm-sstep)."""
-    return _rep(t, 'id="digital" data-tone="blue" data-scrub="pin" data-sstep="3"', 'id="digital" data-tone="blue" data-hm-scrub="pin" data-hm-sstep="3"')
+    t = _rep(t, 'id="digital" data-tone="blue" data-scrub="pin" data-sstep="3"', 'id="digital" data-tone="blue" data-hm-scrub="pin" data-hm-sstep="3"')
+    # 2026-12-23: o vídeo «Filme» abre-se de baixo e sem paragem, e o de João Bordeira (canto) abre-se mais devagar;
+    # os dois passam a ser tratados em capa-fix (data-hm-grow / data-hm-corner) em vez dos efeitos do desenho
+    t = _rep(t, 'data-grow="center"', 'data-hm-grow="bottom"')
+    t = _rep(t, 'data-corner=""', 'data-hm-corner=""')
+    return t
 
 
 def home(t):

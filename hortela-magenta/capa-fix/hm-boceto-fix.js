@@ -314,6 +314,11 @@
       if (list.__hmArr && list.__hmArr.isConnected) return;
       var nav = mkArrows('Opinião anterior', 'Opinião seguinte'), b = nav.children; nav.__list = list;
       list.parentNode.insertBefore(nav, list.nextSibling); list.__hmArr = nav;
+      /* 2026-12-23: o número da opinião («01 / 06») vem para aqui, debaixo dos nomes; segue o contador do desenho */
+      var sec = list.closest('section'), src = sec && sec.querySelector('[data-op-count]');
+      if (src) { var nn = D.createElement('span'); nn.className = 'hm-op-n'; nn.setAttribute('aria-live', 'polite'); nav.appendChild(nn); /* ao fim: as setas são nav.children[0] e [1]; o CSS põe o número à esquerda */
+        var sync = function () { nn.textContent = (src.textContent || '').replace(/\s+/g, ' ').trim(); }; sync();
+        if (W.MutationObserver) new MutationObserver(sync).observe(src, { childList: true, characterData: true, subtree: true }); }
       function tabs() { return [].filter.call(list.children, function (t) { return t.getAttribute('role') === 'tab'; }); }
       function cur() { var t = tabs(); for (var i = 0; i < t.length; i++) if (t[i].getAttribute('aria-selected') === 'true') return i; return 0; }
       function show(i) { var t = tabs(); if (!t[i]) return; list.scrollTo({ left: t[i].offsetLeft - t[0].offsetLeft, behavior: RED ? 'auto' : 'smooth' }); }
@@ -668,7 +673,7 @@
     ratioOf(sec, function (x) { if (x > 0) { r = x; apply(); } });
     apply(); W.addEventListener('resize', apply);
   }
-  var n = 0, iv = setInterval(function () { [].forEach.call(D.querySelectorAll('[data-grow]'), setup); if (++n > 30) clearInterval(iv); }, 400);
+  var n = 0, iv = setInterval(function () { [].forEach.call(D.querySelectorAll('[data-grow], [data-hm-grow]'), setup); if (++n > 30) clearInterval(iv); }, 400);
 })();
 
 /* ===== Colunas laterais fixas que se empilham (data-faq-side) · 2026-11-27 =====
@@ -740,7 +745,7 @@
         if (i === 0) y = Math.max(y, 0.2 * K - R * tr); /* a 1.ª página só ganha velocidade quando a moldura acaba de crescer (somadas, passavam de 4×) */
         P.push([y, y + tr]); y += tr;
       });
-      total = y + 1.14 * vh; /* pausa final antes de soltar */
+      total = y + .3 * vh; /* pausa final antes de soltar (2026-12-23: 1,14 → 0,3 ecrãs; ficava «calado» antes do Filme) */
       items.forEach(function (it) {
         var pi = pages.indexOf(it.a0), ci = it.k[0].ci ? curt.indexOf(it.a0) : -1;
         if (it.el.hasAttribute('data-hm-shot') || (pi >= 0 && it.k.length === 2 && it.k[1].ty !== undefined)) { it.a = P[pi][0]; it.b = P[pi][1]; it.lin = 1; }
@@ -835,4 +840,105 @@
     } catch (e) {}
     return orig.apply(this, arguments);
   };
+})();
+
+
+/* ===== 2026-12-23 · Ronda 25 ===== */
+
+/* Cursor rosa com texto: «Ver opinião» nos nomes das opiniões, «Ver serviço» no índice de Serviços e «Ver projetos» nos filtros
+   de Projetos. O desenho mostra no cursor o texto de data-cursor; acrescenta-se ao passar o rato (fase de captura, antes de o
+   desenho o ler), porque o desenho volta a pintar estas listas. */
+(function () {
+  if (window.__hmCurTxt) return; window.__hmCurTxt = 1;
+  var CUR = [
+    ['#opinioes [data-op-tab], #opinioes [data-op-tabs] > [role="tab"]', 'Ver opinião'],
+    ['nav#c1 a[href^="#"]', 'Ver serviço'],
+    ['#filtros button[aria-pressed], #f-panel button[aria-pressed], nav[aria-label="Filtrar projetos"] button[aria-pressed]', 'Ver projetos']
+  ];
+  window.addEventListener('mouseover', function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    for (var i = 0; i < CUR.length; i++) { var el = t.closest(CUR[i][0]); if (el) { if (el.getAttribute('data-cursor') !== CUR[i][1]) el.setAttribute('data-cursor', CUR[i][1]); return; } }
+  }, true);
+})();
+
+/* Menu do computador: botão × nos painéis de Serviços e de Projetos. Em ecrãs baixos o painel chega ao fundo do ecrã e só se
+   fechava a sair por baixo. Serviços fecha como com a tecla Esc (o desenho já a trata); Projetos, como ao tirar o rato. */
+(function () {
+  if (window.__hmMenuX) return; window.__hmMenuX = 1;
+  var D = document, W = window;
+  var SVG = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3 L17 17 M17 3 L3 17" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>';
+  function closeMega() { W.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); }
+  function closeHover(el) { try { el.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, cancelable: true, relatedTarget: D.body })); } catch (e) {} }
+  function add() {
+    [['[data-mega]', 'Fechar o menu de serviços', function (b) { closeMega(); closeHover(b); }], ['[data-pj-panel]', 'Fechar o menu de projetos', function (b) { closeHover(b); }]].forEach(function (c) {
+      var p = D.querySelector(c[0]); if (!p || p.querySelector(':scope > .hm-menu-x')) return;
+      var b = D.createElement('button'); b.type = 'button'; b.className = 'hm-menu-x'; b.setAttribute('aria-label', c[1]); b.innerHTML = SVG;
+      b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); c[2](b); });
+      p.appendChild(b);
+    });
+  }
+  var n = 0, iv = setInterval(function () { add(); if (++n > 30) clearInterval(iv); }, 400);
+})();
+
+/* Vídeos que crescem (data-hm-grow: «Filme» de Camolas, «O site»/«Filme» das fichas, Fotografia & Vídeo) e vídeo do canto
+   (data-hm-corner: João Bordeira). Antes eram do desenho: abriam-se a partir do centro, e só quando a secção já ia a 25 % do
+   ecrã (antes disso ficava tudo parado). Agora a janela nasce colada ao fundo do ecrã e sobe a abrir-se logo que a secção entra,
+   com suavidade (o movimento segue o scroll com atraso, sem saltos ao descer depressa). No telemóvel termina no retângulo do
+   vídeo inteiro (como antes); no computador, em ecrã inteiro. O do canto abre-se ao longo de ~0,8 ecrã (antes ~0,35). */
+(function () {
+  if (window.__hmGrow) return; window.__hmGrow = 1;
+  var W = window, D = document, RED = W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function ease(x) { x = clamp(x); return x * x * x * (x * (x * 6 - 15) + 10); }
+  var G = [], C = [], raf = 0;
+  function ratio(v) { if (v && v.videoWidth) return v.videoWidth / v.videoHeight; if (v && v.naturalWidth) return v.naturalWidth / v.naturalHeight; return 16 / 9; }
+  function grow(o) {
+    var r = o.sec.getBoundingClientRect(), vh = W.innerHeight, vw = W.innerWidth, mob = vw < 760;
+    var lead = vh * .9, p = clamp((lead - r.top) / Math.max(1, r.height - vh + lead)), t = ease(p / .8);
+    o.cur = o.cur === null ? t : o.cur + (t - o.cur) * .12; if (Math.abs(t - o.cur) < .0004) o.cur = t;
+    var e = o.cur, fy = 0, fh = vh;
+    if (mob) { fh = Math.min(vh, vw / ratio(o.v)); fy = (vh - fh) / 2; }
+    var w0 = mob ? vw * .76 : vw * .34, h0 = Math.min(vh * .42, w0 * 9 / 16), x0 = (vw - w0) / 2, y0 = vh - h0;
+    var x = x0 * (1 - e), y = y0 + (fy - y0) * e, w = w0 + (vw - w0) * e, h = h0 + (fh - h0) * e;
+    var cp = 'inset(' + y.toFixed(1) + 'px ' + Math.max(0, vw - x - w).toFixed(1) + 'px ' + Math.max(0, vh - y - h).toFixed(1) + 'px ' + x.toFixed(1) + 'px)';
+    if (cp !== o.cp) { o.cp = cp; o.md.style.clipPath = cp; o.md.style.webkitClipPath = cp; }
+    if (o.v) o.v.style.transform = (mob ? 'translate3d(0,' + (y + h / 2 - vh / 2).toFixed(1) + 'px,0) ' : '') + 'scale(' + (1.08 - .08 * e).toFixed(4) + ')';
+    o.fades.forEach(function (f) { f.style.opacity = clamp(1 - e * 2.2).toFixed(3); });
+    o.ui.forEach(function (u) { u.style.opacity = e > .85 ? 1 : 0; });
+    return Math.abs(t - o.cur) > .0004;
+  }
+  function corner(o) {
+    var r = o.el.getBoundingClientRect(), vh = W.innerHeight, p = clamp((vh * .95 - r.top) / (vh * .8)), t = ease(p);
+    o.cur = o.cur === null ? t : o.cur + (t - o.cur) * .1; if (Math.abs(t - o.cur) < .0004) o.cur = t;
+    var e = o.cur, i = ((1 - e) * (1 - o.k0) * 100).toFixed(2) + '%', cp = 'inset(' + i + ' ' + i + ' 0 0)';
+    if (cp !== o.cp) { o.cp = cp; o.el.style.clipPath = cp; o.el.style.webkitClipPath = cp; }
+    if (o.v) o.v.style.transform = e >= 1 ? 'none' : 'scale(' + (1 + .08 * (1 - e)).toFixed(4) + ')';
+    return Math.abs(t - o.cur) > .0004;
+  }
+  function tick() {
+    raf = 0; var more = false;
+    G.forEach(function (o) { if (o.vis && o.sec.isConnected) more = grow(o) || more; });
+    C.forEach(function (o) { if (o.vis && o.el.isConnected) more = corner(o) || more; });
+    if (more) raf = requestAnimationFrame(tick);
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(tick); }
+  var IO = 'IntersectionObserver' in W ? new IntersectionObserver(function (es) { es.forEach(function (e) { var o = e.target.__hmGO; if (o) o.vis = e.isIntersecting; }); kick(); }, { rootMargin: '30% 0px' }) : null;
+  function setup() {
+    D.querySelectorAll('[data-hm-grow]').forEach(function (sec) {
+      if (sec.__hmGO && sec.__hmGO.md.isConnected) return; var md = sec.querySelector('[data-grow-media]'); if (!md) return;
+      var o = { sec: sec, md: md, v: md.querySelector('video,img'), fades: [].slice.call(sec.querySelectorAll('[data-grow-fade]')), ui: [].slice.call(sec.querySelectorAll('[data-grow-ui]')), cur: null, cp: '', vis: !IO };
+      sec.__hmGO = o;
+      if (RED) { md.style.clipPath = 'none'; if (o.v) o.v.style.transform = 'none'; o.ui.forEach(function (u) { u.style.opacity = 1; }); o.fades.forEach(function (f) { f.style.opacity = 0; }); sec.style.height = 'auto'; if (sec.firstElementChild) sec.firstElementChild.style.position = 'relative'; return; }
+      G.push(o); if (IO) IO.observe(sec);
+    });
+    D.querySelectorAll('[data-hm-corner]').forEach(function (el) {
+      if (el.__hmGO) return; var v = el.querySelector('video,img'), k0 = parseFloat(el.getAttribute('data-hm-corner')); if (isNaN(k0)) k0 = .34;
+      var o = { el: el, v: v, k0: k0, cur: null, cp: '', vis: !IO }; el.__hmGO = o; if (v) v.style.transformOrigin = '0 100%';
+      if (RED) return;
+      C.push(o); if (IO) IO.observe(el);
+    });
+    kick();
+  }
+  W.addEventListener('scroll', kick, { passive: true }); W.addEventListener('resize', function () { G.forEach(function (o) { o.cp = ''; }); kick(); });
+  var n = 0, iv = setInterval(function () { setup(); if (++n > 30) clearInterval(iv); }, 300);
 })();

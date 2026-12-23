@@ -159,10 +159,10 @@ const lineas = (sel, root = document) => [...root.querySelectorAll(sel)].filter(
           return { cor: cs ? (+cs.opacity > 0.95) : false, nome: sp[3] ? +getComputedStyle(sp[3]).opacity > 0.9 && sp[3].textContent.trim().length > 1 : false, ver: sp[4] ? +getComputedStyle(sp[4]).opacity > 0.9 : false }; }));
         rep(dev, r, '«Mais projetos»: todos a color, con nombre y «Ver projeto»', mp.length > 0 && mp.every(x => x.cor && x.nome && x.ver), mp.length + ' tarjetas' + (mp.some(x => !x.cor) ? ' · alguna en gris' : '') + (mp.some(x => !x.nome || !x.ver) ? ' · sin nombre o sin «Ver projeto»' : ''));
         // 5c) O site / Filme: la leyenda por debajo del vídeo
-        const gr = await p.evaluate(() => [...document.querySelectorAll('[data-grow]')].map(s => s.id || s.getAttribute('data-screen-label')));
+        const gr = await p.evaluate(() => [...document.querySelectorAll('[data-grow], [data-hm-grow]')].map(s => s.id || s.getAttribute('data-screen-label')));
         for (const gid of gr) {
-          await p.evaluate(g => { const s = [...document.querySelectorAll('[data-grow]')].find(x => (x.id || x.getAttribute('data-screen-label')) === g); scrollTo(0, s.getBoundingClientRect().top + scrollY + s.offsetHeight - innerHeight - 10); }, gid); await p.waitForTimeout(700);
-          const g = await p.evaluate(g => { const s = [...document.querySelectorAll('[data-grow]')].find(x => (x.id || x.getAttribute('data-screen-label')) === g); const ui = s.querySelector('[data-grow-ui]'); const v = s.querySelector('video, iframe, img');
+          await p.evaluate(g => { const s = [...document.querySelectorAll('[data-grow], [data-hm-grow]')].find(x => (x.id || x.getAttribute('data-screen-label')) === g); scrollTo(0, s.getBoundingClientRect().top + scrollY + s.offsetHeight - innerHeight - 10); }, gid); await p.waitForTimeout(700);
+          const g = await p.evaluate(g => { const s = [...document.querySelectorAll('[data-grow], [data-hm-grow]')].find(x => (x.id || x.getAttribute('data-screen-label')) === g); const ui = s.querySelector('[data-grow-ui]'); const v = s.querySelector('video, iframe, img');
             if (!ui || !v) return null; const vr = v.getBoundingClientRect(), ur = ui.getBoundingClientRect(); const gh = parseFloat(getComputedStyle(s).getPropertyValue('--hm-gh')); /* vídeo em object-fit: a parte visível é centro ± --hm-gh */
             return { vb: Math.round(gh ? Math.min(vr.bottom, (vr.top + vr.bottom) / 2 + gh) : vr.bottom), ut: Math.round(ur.top) }; }, gid);
           if (g) rep(dev, r, 'Vídeo «' + gid + '»: la leyenda queda debajo del vídeo', g.ut >= g.vb - 2, 'vídeo acaba ' + g.vb + ', leyenda empieza ' + g.ut);
@@ -190,12 +190,13 @@ const lineas = (sel, root = document) => [...root.querySelectorAll(sel)].filter(
         const base = (r, el) => r.bottom - 0.257 * parseFloat(getComputedStyle(el).fontSize);
         const ctr = tr && pr && innerWidth >= 768 ? Math.round(Math.abs((bt.getBoundingClientRect().top + bt.getBoundingClientRect().bottom) / 2 - (tr.top + tr.bottom) / 2)) : 0;
         return { dc: Math.round(Math.abs(base(n1, sp[0]) - base(l1, ico))), ctr, words, abaixo: pr && tr ? Math.round(pr.bottom - tr.bottom) : null, acima: pr && tr ? Math.round(tr.top - pr.top) : null }; });
-      rep(dev, r, 'Desplegables: número en la línea del título, título centrado con el texto, texto con aire y escritura palabra a palabra', a.dc <= 4 && a.ctr <= 24 && a.words > 5 && (a.abaixo === null || a.abaixo >= 12) && (a.acima === null || a.acima >= 8), 'número ' + a.dc + 'px · centro ' + a.ctr + 'px · palabras ' + a.words + ' · aire arriba ' + a.acima + ' abajo ' + a.abaixo);
+      /* 2026-12-23: o título já não se centra na altura do texto: fica em cima, como na Home (Laura: desplegáveis iguais em toda a web) */
+      rep(dev, r, 'Desplegables: número en la línea del título, título arriba como en la home, texto con aire y escritura palabra a palabra', a.dc <= 4 && a.words > 5 && (a.abaixo === null || a.abaixo >= 12) && (a.acima === null || a.acima >= 8), 'número ' + a.dc + 'px · centro ' + a.ctr + 'px · palabras ' + a.words + ' · aire arriba ' + a.acima + ' abajo ' + a.abaixo);
       await ctx.close();
     }
   }
   // 7) Coaching «Como funciona» y Sobre «Valores»: título centrado verticalmente con el texto
-  if (run('linhas')) for (const [r, sel] of [['/servicos/coaching-de-marcas', 'li'], ['/sobre', 'li']]) if (has(r)) for (const dev of ['pc', 'movil']) {
+  if (run('linhas')) for (const [r, sel] of [['/sobre', 'li']]) /* Coaching passou a desplegáveis (2026-12-23) */ if (has(r)) for (const dev of ['pc', 'movil']) {
     const { ctx, p } = await open(b, dev, r); await walk(p);
     const d = await p.evaluate(() => [...document.querySelectorAll('li')].filter(li => li.querySelector(':scope > h3') && li.querySelector(':scope > p, :scope > div > p') && getComputedStyle(li).display.includes('grid')).map(li => { const h = li.querySelector(':scope > h3'), t = li.querySelector(':scope > p, :scope > div > p'); const a = h.getBoundingClientRect(), c = t.getBoundingClientRect(); return Math.round(Math.abs((a.top + a.bottom) / 2 - (c.top + c.bottom) / 2)); }));
     if (dev === 'pc') rep(dev, r, 'Filas: título centrado con el texto', d.length > 0 && d.every(x => x <= 10), d.join(',') + ' px');
@@ -347,6 +348,39 @@ const lineas = (sel, root = document) => [...root.querySelectorAll(sel)].filter(
     const o = await p.evaluate(() => { const s = document.getElementById('opinioes'); const box = s.querySelector('[data-op-box]') || ([...s.querySelectorAll('[data-op-art]')].find(a => a.getAttribute('aria-hidden') === 'false') || {}).firstElementChild; if (!box) return null; const q = s.querySelector('[data-op-panel][aria-hidden="false"] blockquote, [data-op-art][aria-hidden="false"] blockquote, [data-op-panel] blockquote'); const rb = box.getBoundingClientRect(), rq = q.getBoundingClientRect(); return { w: Math.round(rb.width), h: Math.round(rb.height), arriba: rb.bottom <= rq.top + 1, vis: getComputedStyle(box).display !== 'none' }; });
     rep('movil', r, 'Opiniones: imagen visible encima de la cita', o && o.vis && o.w > 300 && o.h > 150 && o.arriba, JSON.stringify(o));
     await ctx.close();
+  }
+  // 24) Ronda 2026-12-23 (Laura): desplegáveis iguais em toda a web, com abertura suave
+  if (run('ronda25')) {
+    for (const dev of ['pc', 'movil']) { const sz = {};
+      for (const [r, sel] of [['/', '#servicos li h3 button > span:last-child'], ['/servicos/design-web', '#ambito > ul > li > h3 > button > span:last-child'], ['/servicos/design-grafico-e-editorial', '[data-hm-amb] h3 button > span[data-acc-ico]'], ['/servicos/coaching-de-marcas', '[data-hm-amb] h3 button > span[data-acc-ico]'], ['/design-rotulos-vinho', '[data-hm-amb] h3 button > span[data-acc-ico]']]) if (has(r)) {
+        const { ctx, p } = await open(b, dev, r); await walk(p);
+        sz[r] = await p.evaluate(sel => { const e = document.querySelector(sel); if (!e) return null; const panel = e.closest('li, [data-acc]').querySelector('[style*="grid-template-rows"], [data-acc-panel]'); return getComputedStyle(e).fontSize + '/' + getComputedStyle(e).fontWeight + '/' + (panel ? getComputedStyle(panel).transitionDuration : '?'); }, sel); await ctx.close(); }
+      const vals = Object.values(sz); rep(dev, '*', 'Desplegables: mismo título y misma apertura (0,8 s) en todas las páginas', vals.length > 0 && vals.every(v => v && v === vals[0] && /0\.8s/.test(v)), JSON.stringify(sz)); }
+    // Coaching · «Como funciona» com os desplegáveis da Home
+    if (has('/servicos/coaching-de-marcas')) { const h = fs.readFileSync(path.join(DIR, PAGES['/servicos/coaching-de-marcas'] + '.html'), 'utf8'); rep('html', '/servicos/coaching-de-marcas', '«Como funciona» con los desplegables de la home', /id="como-funciona"[^>]*>[\s\S]{0,3000}data-hm-amb/.test(h)); }
+    // Opiniões: número debaixo dos nomes; «Ver opinião» no cursor
+    for (const r of ['/', '/servicos', '/sobre']) if (has(r)) for (const dev of ['pc', 'movil']) { const { ctx, p } = await open(b, dev, r); await walk(p);
+      const o = await p.evaluate(() => { const s = document.getElementById('opinioes'); const n = s.querySelector('.hm-op-n'), t = s.querySelector('[data-op-tabs]'); return { n: n && n.textContent, debajo: !!(n && t && n.getBoundingClientRect().top >= t.getBoundingClientRect().bottom - 1 && n.offsetParent) }; });
+      let ok = !!(o.n && /^\d\d \/ \d\d$/.test(o.n) && o.debajo);
+      if (dev === 'pc') { const q = await p.evaluate(() => { const e = document.querySelectorAll('#opinioes [role="tab"]')[1]; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }); await p.mouse.move(q.x - 30, q.y - 20); await p.mouse.move(q.x, q.y, { steps: 6 }); await p.waitForTimeout(600); o.cursor = await p.evaluate(() => { const l = document.querySelector('[data-cursor-label]'); return l && parseFloat(getComputedStyle(l).opacity) > .5 ? l.textContent : ''; }); ok = ok && o.cursor === 'Ver opinião'; }
+      rep(dev, r, 'Opiniones: número debajo de los nombres' + (dev === 'pc' ? ' y «Ver opinião» en el cursor' : ''), ok, JSON.stringify(o)); await ctx.close(); }
+    // Serviços: índice com título, frases e «Ver serviço»
+    if (has('/servicos')) { const { ctx, p } = await open(b, 'pc', '/servicos'); await walk(p);
+      const q = await p.evaluate(() => { const n = document.getElementById('c1'); n.scrollIntoView(); const a = n.querySelectorAll('li a')[1]; const r = a.getBoundingClientRect(); return { h2: !!n.querySelector('h2'), n: n.querySelectorAll('li a > span:last-child > span:last-child').length, x: r.left + 40, y: r.top + r.height / 2 }; }); await p.waitForTimeout(500);
+      await p.mouse.move(q.x - 30, q.y - 20); await p.mouse.move(q.x, q.y, { steps: 6 }); await p.waitForTimeout(600); const c = await p.evaluate(() => { const l = document.querySelector('[data-cursor-label]'); return l && parseFloat(getComputedStyle(l).opacity) > .5 ? l.textContent : ''; });
+      rep('pc', '/servicos', 'Índice de servicios: título, frase de cada servicio y «Ver serviço»', q.h2 && q.n === 7 && c === 'Ver serviço', JSON.stringify({ ...q, c })); await ctx.close(); }
+    // Projetos: «Todos» em Setor
+    if (has('/projetos')) { const { ctx, p } = await open(b, 'pc', '/projetos'); await walk(p); const f = await p.evaluate(() => (document.querySelector('#filtros ol[aria-label="Setor"] button') || {}).textContent || ''); rep('pc', '/projetos', 'Filtro Setor con «Todos»', /Todos/.test(f), f); await ctx.close(); }
+    // Menu do computador: × fecha o painel (ecrã baixo)
+    if (has('/servicos')) { const { ctx, p } = await open(b, 'portatil', '/servicos'); const l = await p.evaluate(() => { const a = [...document.querySelectorAll('[data-header] nav a')].find(x => x.textContent.trim().startsWith('Serviços') && x.offsetParent); const r = a.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+      await p.mouse.move(l.x, l.y, { steps: 3 }); await p.waitForTimeout(900); const x = await p.evaluate(() => { const b = document.querySelector('[data-mega] > .hm-menu-x'); const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+      await p.mouse.move(x.x - 150, x.y + 100, { steps: 4 }); await p.mouse.move(x.x, x.y, { steps: 4 }); await p.mouse.click(x.x, x.y); await p.waitForTimeout(1100);
+      const v = await p.evaluate(() => getComputedStyle(document.querySelector('[data-mega]')).visibility); rep('portatil', '/servicos', 'Menú de PC: la × cierra el desplegable', v === 'hidden', v); await ctx.close(); }
+    // Vídeos que crescem: de baixo (inset inferior 0 enquanto abre) e sem efeito do desenho (data-hm-grow)
+    if (has('/projetos/camolas')) { const { ctx, p } = await open(b, 'pc', '/projetos/camolas'); await walk(p);
+      const g = await p.evaluate(async () => { const s = document.getElementById('filme'); const t = s.getBoundingClientRect().top + scrollY; scrollTo(0, t - innerHeight * .2); await new Promise(r => setTimeout(r, 1300)); return { attr: s.hasAttribute('data-hm-grow') && !s.hasAttribute('data-grow'), cp: s.querySelector('[data-grow-media]').style.clipPath }; });
+      const m = /inset\(([\d.]+)px [\d.]+px ([\d.]+)px/.exec(g.cp) || /inset\(([\d.]+)px [\d.]+px\s*([\d.]+)?/.exec(g.cp);
+      rep('pc', '/projetos/camolas', 'Filme: la ventana se abre desde abajo', g.attr && /inset\([\d.]+px [\d.]+px 0px/.test(g.cp), g.cp); await ctx.close(); }
   }
   fs.writeFileSync((process.env.OUT_DIR || DIR) + '/bateria-ultima.json', JSON.stringify(results, null, 1));
   console.log('\n' + (fails ? 'FALLAN ' + fails + ' de ' + results.length : 'TODO BIEN: ' + results.length + ' comprobaciones'));

@@ -272,7 +272,7 @@ def servicos(M):
                 ('Marcas em mudança', 'Um novo produto, um novo mercado, uma nova geração na gestão.'),
                 ('Negócios que comunicam muito mas não são percebidos', 'Ou que não sabem por onde começar.'),
             ])),
-            ('linhas', dict(id='como-funciona', eyebrow='Como funciona', title='Como funciona', bg='#f6f7f8', items=[
+            ('ambito', dict(id='como-funciona', eyebrow='Como funciona', title='Como funciona', bg='#f6f7f8', hint='etapa', items=[  # 2026-12-23: desplegáveis como a home (antes filas como Sobre)
                 ('Escuta', 'Uma conversa profunda sobre o negócio, as pessoas, a história e as ambições. A primeira sessão pode demorar até 3h: é o tempo necessário para ouvirmos com calma a história da empresa e as dúvidas sobre a marca.'),
                 ('Diagnóstico', 'Analisamos como a marca se vê, como é vista e onde está a diferença. Fazemos as perguntas certas e ajudamos a organizar o que a empresa já sabe sobre si mesma, mas ainda não conseguiu traduzir em comunicação.'),
                 ('Clarificação', 'Trabalhamos juntos o posicionamento, a proposta de valor, a personalidade e o tom de voz. As respostas são construídas em conjunto consigo, até chegar a um posicionamento claro e a uma voz própria.'),

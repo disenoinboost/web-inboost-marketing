@@ -77,7 +77,7 @@ html body [data-mobile] > div:first-child > span > span { width: clamp(170px, 16
   html body [data-mega] a[style*="text-transform: uppercase"] { font-size: 15px !important; margin-bottom: 14px !important; }
   html body [data-pj-panel] > div:first-child { padding-top: clamp(22px, 2.2vw, 38px) !important; padding-bottom: clamp(24px, 2.8vw, 44px) !important; }
   html body [data-pj-panel] [data-pj-name] { font-size: clamp(19px, 1.5vw, 25px) !important; }
-  html body [data-pj-panel] a[href]:has([data-pj-name]) { padding-top: 11px !important; padding-bottom: 11px !important; }
+  html body [data-pj-panel] a[href]:has([data-pj-name]) { padding-top: 14px !important; padding-bottom: 8px !important; } /* 2026-12-23: 11/11 → 14/8: o mesmo ar de tinta por cima e por baixo */
   html body [data-pj-panel] a[href]:has([data-pj-name]) > span:last-child { font-size: 16px !important; }
   html body [data-pj-panel] a[style*="text-transform: uppercase"] { font-size: 15px !important; margin-bottom: 14px !important; }
 }
@@ -294,13 +294,13 @@ html body [data-mobile] > div:first-child > span > span { width: clamp(170px, 16
 @media (max-width: 767px) {
   /* Camolas · Filme: centrado, com «Adega Camolas · Vídeo» logo por baixo */
   html body [data-grow-media] > video { object-fit: contain !important; }
-  html body [data-grow] [data-grow-ui] { top: calc(50% + 28.125vw + 16px) !important; bottom: auto !important; }
+  html body [data-grow] [data-grow-ui], html body [data-hm-grow] [data-grow-ui] { top: calc(50% + 28.125vw + 16px) !important; bottom: auto !important; }
   /* Camolas · Anúncios e Design Web · Conteúdos: as caixas com vídeo passam a 16:9 */
   html body #anuncios [data-m]:has(> video) { aspect-ratio: 16 / 9 !important; }
   html body #conteudos [data-marquee] > div:has(> video) { aspect-ratio: 16 / 9 !important; }
   /* fundo da janela em cinzento claro (o de Manifesto/Contacto), não em negro; textos e botões em tinta */
   html body [data-grow-media] { background: #E8ECED !important; }
-  html body [data-grow] [data-grow-ui] { color: #1C1B23 !important; }
+  html body [data-grow] [data-grow-ui], html body [data-hm-grow] [data-grow-ui] { color: #1C1B23 !important; }
 }
 
 
@@ -544,12 +544,7 @@ html.hm-fade img[data-hm-in] { animation: hmImgIn 1s cubic-bezier(.4,0,.2,1) bac
 @media (hover: none), (pointer: coarse) { [data-hm-hint-fine] { display: none; } [data-hm-hint-touch] { display: inline; } }
 
 
-/* Linhas que se abrem, no telemóvel: o desenho iguala todo o texto dos h3 (main h3 button > span herda ~25 px);
-   aqui o número fica pequeno e a palavra grande, como no ecrã largo */
-@media (max-width: 767px) {
-  html body main [data-hm-amb] h3 button > span:first-child { font-size: 15px !important; }
-  html body main [data-hm-amb] h3 button > span[data-acc-ico] { font-size: clamp(30px, 9vw, 38px) !important; font-weight: 100 !important; line-height: 1.14 !important; }
-}
+/* (linhas que se abrem no telemóvel: ver «Desplegáveis iguais em toda a web», 2026-12-23) */
 
 /* Migalhas no telemóvel: sempre numa linha (letra 15 px, menos espaço; se ainda não couber, o último nível termina em «…») */
 @media (max-width: 767px) {
@@ -573,7 +568,7 @@ html body [data-lb-p]:focus, html body [data-lb-p]:focus-visible { outline: none
 /* «O site» / «Filme» no telemóvel: a legenda fica por baixo do vídeo com a altura real dele (--hm-gh, calculada no JS);
    antes supunha 16:9 e, nos vídeos mais altos (Alsil, Queijaria…), ficava por cima do vídeo */
 @media (max-width: 767px) {
-  html body [data-grow] [data-grow-ui] { top: min(calc(50% + var(--hm-gh, 28.125vw) + 16px), calc(100% - 48px)) !important; }
+  html body [data-grow] [data-grow-ui], html body [data-hm-grow] [data-grow-ui] { top: min(calc(50% + var(--hm-gh, 28.125vw) + 16px), calc(100% - 48px)) !important; }
 }
 
 /* Fichas · «Aplicações» no telemóvel: carrossel com o dedo, como «Rótulos» de Camolas (2026-11-26).
@@ -647,7 +642,7 @@ html body #opinioes blockquote span:has(> [data-op-w]) { padding-top: .3em !impo
 /* Identidade visual no telemóvel (Camolas e fichas): troca limpa de imagem. A nova (z-index 2) abre-se do centro em 1 s;
    a anterior (passa a z-index 1) não se fecha à vista: fica inteira por baixo e só se recolhe quando a nova já a tapou. */
 @media (max-width: 767px) {
-  html body section#identidade[data-tone] [data-step]:not([data-step-v]) > div:first-child > div[data-x][style*="z-index: 1"] { transition: clip-path 0s linear 1.05s !important; }
+  html body section#identidade[data-tone] [data-step]:not([data-step-v]) > div:first-child > div[data-x][style*="z-index: 1"] { transition: clip-path 0s linear 1.65s !important; } /* 2026-12-23: a nova abre em 1,6 s */
 }
 
 /* Aviso das galerias de arrastar e ampliar (gerador: estilos.DICA_GALERIA): no telemóvel cabe numa linha */
@@ -657,13 +652,7 @@ html body #opinioes blockquote span:has(> [data-op-w]) { padding-top: .3em !impo
    esconde-se (o banner já tem z-index 99999; assim nada da barra aparece por cima nem por baixo dele). Volta ao aceitar ou recusar. */
 html body:has(.cmplz-cookiebanner.cmplz-show) .hm-cta { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
 
-/* Linhas que se abrem no telemóvel, todas iguais à lista de serviços da página inicial (2026-11-27):
-   o número pequeno (16 px) e a palavra grande. Design Web · «O que determina o âmbito» (#ambito, bloco original do desenho)
-   ficava fora da regra de [data-hm-amb] e o número herdava os ~25 px da palavra. */
-@media (max-width: 767px) {
-  html body main [data-hm-amb] h3 button > span:first-child,
-  html body main #ambito > ul > li > h3 > button > span:first-child { font-size: 16px !important; }
-  html body main #ambito > ul > li > h3 > button > span:last-child { font-size: clamp(30px, 9vw, 38px) !important; font-weight: 100 !important; line-height: 1.14 !important; }
+/* (2026-11-27 · número a 16 px: incluído em «Desplegáveis iguais em toda a web», 2026-12-23) */
 }
 
 /* Projetos · painel «Filtrar projetos» (telemóvel), reposto a 2026-11-27 (feito a 24-nov e perdido numa subida posterior):
@@ -722,7 +711,7 @@ html body:has(.cmplz-cookiebanner.cmplz-show) .hm-cta { opacity: 0 !important; v
   html body [data-op-art][aria-hidden="true"] { transition: opacity .5s cubic-bezier(.4,0,.2,1), transform 1.2s cubic-bezier(.22,.61,.36,1), visibility 0s linear .5s !important; }
 
   /* 5. Design Web · «O que determina o âmbito»: abre com o mesmo tempo e curva que os outros desplegáveis (0,3 s → 0,45 s) */
-  html body #ambito [style*="grid-template-rows"] { transition: grid-template-rows .45s cubic-bezier(.33,1,.68,1) !important; }
+  /* (#ambito: abertura em «Desplegáveis iguais em toda a web», 2026-12-23) */
 }
 
 /* Opiniões com imagem no telemóvel (Home, Serviços e Sobre) · 2026-12-14, pedido do cliente («falta uma imagem que ajude a
@@ -733,4 +722,139 @@ html body:has(.cmplz-cookiebanner.cmplz-show) .hm-cta { opacity: 0 !important; v
   html body #opinioes [data-op-box] { display: block !important; order: -1; width: 100% !important; max-width: none !important; aspect-ratio: 16 / 9 !important; align-self: stretch !important; }
   html body #opinioes [data-op-art] > div:first-child { display: block !important; max-width: none !important; width: 100%; margin: 0 0 20px !important; }
   html body #opinioes [data-op-media] span > img, html body #opinioes [data-op-art] > div:first-child span > img { width: auto !important; max-width: 62% !important; max-height: 100% !important; height: auto !important; }
+}
+
+
+/* ==========================================================================
+   2026-12-23 · Ronda 25 (Laura): web unificada e mais suave
+   ========================================================================== */
+
+/* A) Desplegáveis iguais em toda a web: lista de serviços da Home (a referência), Design Web · «O que determina o âmbito»
+   e as linhas que se abrem de Gráfico + Editorial, Fotografia & Vídeo, as 5 landings e Coaching · «Como funciona».
+   Mesmo título (Home: clamp(36px,4.48vw,90px), peso 100; no telemóvel 28 px, peso 200), mesmo número (16 px), mesmo texto,
+   o mesmo ar e a mesma abertura, mais suave e com o texto a entrar mais devagar. */
+@media (min-width: 768px) {
+  html body [data-hm-amb] h3 button > span[data-acc-ico] { font-size: clamp(36px, 4.48vw, 90px) !important; line-height: 1.05 !important; letter-spacing: -0.055em !important; padding-top: .16em !important; }
+  html body [data-hm-amb] > [data-acc] { padding-top: clamp(6px, .8vw, 12px) !important; padding-bottom: clamp(6px, .8vw, 12px) !important; }
+  html body [data-hm-amb] h3 button { padding-top: 0 !important; padding-bottom: 0 !important; }
+  /* título e texto alinhados em cima, como na Home (antes o título centrava-se na altura do texto e, com textos longos, ficava
+     com até 100 px de ar por cima e cada fila parecia diferente) */
+  html body [data-hm-amb] > [data-acc] { align-items: flex-start !important; }
+}
+@media (min-width: 768px) and (max-width: 1919px) {
+  html body [data-hm-amb] h3 button > span[data-acc-ico] { font-size: clamp(31px, calc(5.824vw - 25.8px), 90px) !important; }
+}
+@media (max-width: 767px) {
+  html body main [data-hm-amb] > [data-acc] { padding-top: 0 !important; padding-bottom: 0 !important; }
+  html body main [data-hm-amb] h3 button, html body main #ambito > ul > li > h3 > button { display: grid !important; grid-template-columns: 44px minmax(0, 1fr); column-gap: 20px !important; align-items: baseline !important; width: 100%; padding: 18px 0 14px !important; }
+  html body main [data-hm-amb] h3 button > span:first-child, html body main #ambito > ul > li > h3 > button > span:first-child { font-size: 16px !important; min-width: 0 !important; color: #6E6A63 !important; }
+  html body main [data-hm-amb] h3 button > span[data-acc-ico], html body main #ambito > ul > li > h3 > button > span:last-child { font-size: 28px !important; font-weight: 200 !important; letter-spacing: -.045em !important; line-height: 1 !important; padding-top: 0 !important; }
+  html body main #ambito > ul > li { padding-top: 0 !important; padding-bottom: 0 !important; }
+  html body #ambito ul > li > h3 { padding-top: 0 !important; padding-bottom: 0 !important; }
+  html body main [data-hm-amb] [data-acc-panel] > div > div { padding: 4px 0 14px !important; } /* o mesmo da Home no telemóvel */
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* abre-se devagar (0,3–0,45 s → 0,8 s, curva suave), também a fila */
+  html body #servicos li > div[style*="grid-template-rows"], html body #ambito li > div[style*="grid-template-rows"], html body [data-hm-amb] [data-acc-panel] { transition: grid-template-rows .8s cubic-bezier(.22,.61,.36,1) !important; }
+  html body [data-hm-amb] > [data-acc] { transition: padding .8s cubic-bezier(.22,.61,.36,1) !important; }
+  /* o texto: cada palavra entra em 0,7 s (antes 0,35 s) e com 0,028 s entre palavras (antes 0,018 s); ao fechar sai depressa */
+  html body #servicos li p > span, html body #ambito li p > span, html body [data-hm-amb] [data-acc-panel] p > span { transition-property: opacity, filter !important; transition-duration: .25s !important; transition-timing-function: ease !important; transition-delay: 0s !important; }
+  html body #servicos li p > span[style*="opacity: 1"], html body #ambito li p > span[style*="opacity: 1"], html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"] { transition-duration: .7s !important; transition-timing-function: cubic-bezier(.4,0,.2,1) !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(1), html body #ambito li p > span[style*="opacity: 1"]:nth-child(1), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(1) { transition-delay: 0.120s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(2), html body #ambito li p > span[style*="opacity: 1"]:nth-child(2), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(2) { transition-delay: 0.148s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(3), html body #ambito li p > span[style*="opacity: 1"]:nth-child(3), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(3) { transition-delay: 0.176s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(4), html body #ambito li p > span[style*="opacity: 1"]:nth-child(4), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(4) { transition-delay: 0.204s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(5), html body #ambito li p > span[style*="opacity: 1"]:nth-child(5), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(5) { transition-delay: 0.232s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(6), html body #ambito li p > span[style*="opacity: 1"]:nth-child(6), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(6) { transition-delay: 0.260s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(7), html body #ambito li p > span[style*="opacity: 1"]:nth-child(7), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(7) { transition-delay: 0.288s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(8), html body #ambito li p > span[style*="opacity: 1"]:nth-child(8), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(8) { transition-delay: 0.316s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(9), html body #ambito li p > span[style*="opacity: 1"]:nth-child(9), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(9) { transition-delay: 0.344s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(10), html body #ambito li p > span[style*="opacity: 1"]:nth-child(10), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(10) { transition-delay: 0.372s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(11), html body #ambito li p > span[style*="opacity: 1"]:nth-child(11), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(11) { transition-delay: 0.400s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(12), html body #ambito li p > span[style*="opacity: 1"]:nth-child(12), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(12) { transition-delay: 0.428s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(13), html body #ambito li p > span[style*="opacity: 1"]:nth-child(13), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(13) { transition-delay: 0.456s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(14), html body #ambito li p > span[style*="opacity: 1"]:nth-child(14), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(14) { transition-delay: 0.484s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(15), html body #ambito li p > span[style*="opacity: 1"]:nth-child(15), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(15) { transition-delay: 0.512s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(16), html body #ambito li p > span[style*="opacity: 1"]:nth-child(16), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(16) { transition-delay: 0.540s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(17), html body #ambito li p > span[style*="opacity: 1"]:nth-child(17), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(17) { transition-delay: 0.568s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(18), html body #ambito li p > span[style*="opacity: 1"]:nth-child(18), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(18) { transition-delay: 0.596s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(19), html body #ambito li p > span[style*="opacity: 1"]:nth-child(19), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(19) { transition-delay: 0.624s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(20), html body #ambito li p > span[style*="opacity: 1"]:nth-child(20), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(20) { transition-delay: 0.652s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(21), html body #ambito li p > span[style*="opacity: 1"]:nth-child(21), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(21) { transition-delay: 0.680s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(22), html body #ambito li p > span[style*="opacity: 1"]:nth-child(22), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(22) { transition-delay: 0.708s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(23), html body #ambito li p > span[style*="opacity: 1"]:nth-child(23), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(23) { transition-delay: 0.736s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(24), html body #ambito li p > span[style*="opacity: 1"]:nth-child(24), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(24) { transition-delay: 0.764s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(25), html body #ambito li p > span[style*="opacity: 1"]:nth-child(25), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(25) { transition-delay: 0.792s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(26), html body #ambito li p > span[style*="opacity: 1"]:nth-child(26), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(26) { transition-delay: 0.820s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(27), html body #ambito li p > span[style*="opacity: 1"]:nth-child(27), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(27) { transition-delay: 0.848s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(28), html body #ambito li p > span[style*="opacity: 1"]:nth-child(28), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(28) { transition-delay: 0.876s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(29), html body #ambito li p > span[style*="opacity: 1"]:nth-child(29), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(29) { transition-delay: 0.904s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(30), html body #ambito li p > span[style*="opacity: 1"]:nth-child(30), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(30) { transition-delay: 0.932s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(31), html body #ambito li p > span[style*="opacity: 1"]:nth-child(31), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(31) { transition-delay: 0.960s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(32), html body #ambito li p > span[style*="opacity: 1"]:nth-child(32), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(32) { transition-delay: 0.988s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(33), html body #ambito li p > span[style*="opacity: 1"]:nth-child(33), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(33) { transition-delay: 1.016s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(34), html body #ambito li p > span[style*="opacity: 1"]:nth-child(34), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(34) { transition-delay: 1.044s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(35), html body #ambito li p > span[style*="opacity: 1"]:nth-child(35), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(35) { transition-delay: 1.072s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(36), html body #ambito li p > span[style*="opacity: 1"]:nth-child(36), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(36) { transition-delay: 1.100s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(37), html body #ambito li p > span[style*="opacity: 1"]:nth-child(37), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(37) { transition-delay: 1.128s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(38), html body #ambito li p > span[style*="opacity: 1"]:nth-child(38), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(38) { transition-delay: 1.156s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(39), html body #ambito li p > span[style*="opacity: 1"]:nth-child(39), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(39) { transition-delay: 1.184s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(40), html body #ambito li p > span[style*="opacity: 1"]:nth-child(40), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(40) { transition-delay: 1.212s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(41), html body #ambito li p > span[style*="opacity: 1"]:nth-child(41), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(41) { transition-delay: 1.240s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(42), html body #ambito li p > span[style*="opacity: 1"]:nth-child(42), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(42) { transition-delay: 1.268s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(43), html body #ambito li p > span[style*="opacity: 1"]:nth-child(43), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(43) { transition-delay: 1.296s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(44), html body #ambito li p > span[style*="opacity: 1"]:nth-child(44), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(44) { transition-delay: 1.324s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(45), html body #ambito li p > span[style*="opacity: 1"]:nth-child(45), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(45) { transition-delay: 1.352s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(46), html body #ambito li p > span[style*="opacity: 1"]:nth-child(46), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(46) { transition-delay: 1.380s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(47), html body #ambito li p > span[style*="opacity: 1"]:nth-child(47), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(47) { transition-delay: 1.408s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(48), html body #ambito li p > span[style*="opacity: 1"]:nth-child(48), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(48) { transition-delay: 1.436s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(49), html body #ambito li p > span[style*="opacity: 1"]:nth-child(49), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(49) { transition-delay: 1.464s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(50), html body #ambito li p > span[style*="opacity: 1"]:nth-child(50), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(50) { transition-delay: 1.492s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(51), html body #ambito li p > span[style*="opacity: 1"]:nth-child(51), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(51) { transition-delay: 1.520s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(52), html body #ambito li p > span[style*="opacity: 1"]:nth-child(52), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(52) { transition-delay: 1.548s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(53), html body #ambito li p > span[style*="opacity: 1"]:nth-child(53), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(53) { transition-delay: 1.576s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(54), html body #ambito li p > span[style*="opacity: 1"]:nth-child(54), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(54) { transition-delay: 1.604s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(55), html body #ambito li p > span[style*="opacity: 1"]:nth-child(55), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(55) { transition-delay: 1.632s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(56), html body #ambito li p > span[style*="opacity: 1"]:nth-child(56), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(56) { transition-delay: 1.660s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(57), html body #ambito li p > span[style*="opacity: 1"]:nth-child(57), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(57) { transition-delay: 1.688s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(58), html body #ambito li p > span[style*="opacity: 1"]:nth-child(58), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(58) { transition-delay: 1.716s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(59), html body #ambito li p > span[style*="opacity: 1"]:nth-child(59), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(59) { transition-delay: 1.744s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(60), html body #ambito li p > span[style*="opacity: 1"]:nth-child(60), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(60) { transition-delay: 1.772s !important; }
+  html body #servicos li p > span[style*="opacity: 1"]:nth-child(n+61), html body #ambito li p > span[style*="opacity: 1"]:nth-child(n+61), html body [data-hm-amb] [data-acc-panel] p > span[style*="opacity: 1"]:nth-child(n+61) { transition-delay: 1.800s !important; }
+  /* o traço rosa e a ligação da Home entram depois do texto */
+  html body #servicos li a[style*="opacity: 1"] { transition-delay: .9s !important; }
+  html body #servicos li span[aria-hidden][style*="scaleX(1)"], html body #ambito li span[aria-hidden][style*="scaleX(1)"], html body [data-hm-amb] [data-acc-panel] span[data-acc-ico][style*="scaleX(1)"] { transition: transform 1.2s cubic-bezier(.22,.61,.36,1) .15s !important; }
+}
+
+/* B) Opiniões: o número da opinião passa para baixo dos nomes, junto às setas (o número de cima ficava longe da lista) */
+html body #opinioes [data-op-ctl] { display: none !important; }
+html body #opinioes .hm-arrows { display: flex !important; justify-content: space-between !important; align-items: center; gap: 6px; margin-top: 14px; }
+html body #opinioes .hm-arrows .hm-op-n { order: -1; margin-right: auto; font-size: 16px; color: rgba(28,27,35,.6); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+@media (min-width: 768px) { html body #opinioes .hm-arrows button { display: none !important; } html body #opinioes .hm-arrows { margin-top: 18px; } }
+
+/* C) Serviços · índice do topo: traço rosa por cima de cada serviço ao passar o cursor (como os filtros de Projetos) */
+html body nav#c1 [data-hm-idx] > li::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: #D82E87; transform: scaleX(0); transform-origin: 0 50%; transition: transform .6s cubic-bezier(.22,.61,.36,1); }
+html body nav#c1 [data-hm-idx] > li:hover::before, html body nav#c1 [data-hm-idx] > li:focus-within::before { transform: scaleX(1); }
+html body nav#c1 [data-hm-idx] > li > a > span:first-child { flex: 0 0 1.9em; } /* número com largura fixa: os nomes ficam alinhados */
+
+/* D) Identidade visual (Camolas e fichas): cortinas mais suaves (1 s → 1,6 s, curva suave) e a imagem assenta devagar */
+@media (prefers-reduced-motion: no-preference) {
+  html body section#identidade[data-tone] [data-step]:not([data-step-v]) > div:first-child > div[data-x] { transition: clip-path 1.6s cubic-bezier(.45,.05,.25,1) !important; }
+}
+
+/* E) Passagem da cabeçalho para a 1.ª secção: o véu segue o scroll com suavidade (ao descer depressa já não salta) */
+@media (prefers-reduced-motion: no-preference) {
+  html body [data-stripe][data-veil] { transition: transform .9s cubic-bezier(.22,.61,.36,1) !important; }
+}
+
+/* F) Menu do computador: botão × para fechar (em ecrãs baixos o painel chega ao fundo e não havia por onde sair)
+   e o mesmo ar por cima e por baixo do texto em cada linha (antes 10 px em cima e 16 px em baixo) */
+.hm-menu-x { display: none; }
+@media (min-width: 768px) {
+  html body [data-mega], html body [data-pj-panel] { position: absolute; }
+  html body .hm-menu-x { display: grid; place-items: center; position: absolute; top: 14px; right: calc(clamp(16px, 4vw, 64px) - 12px); z-index: 5; width: 44px; height: 44px; padding: 0; margin: 0; background: none; border: 0; border-radius: 0; box-shadow: none; color: #1C1B23; cursor: pointer; }
+  html body .hm-menu-x svg { width: 20px; height: 20px; display: block; transition: transform .35s cubic-bezier(.22,.61,.36,1); }
+  html body .hm-menu-x:hover { color: #D82E87; } html body .hm-menu-x:hover svg { transform: rotate(90deg); }
+  html body .hm-menu-x:focus-visible { outline: 1px solid #D82E87; outline-offset: -4px; }
+  html body [data-mega] a:has(> [data-mega-name]) { padding: 17px 0 11px !important; }
 }
